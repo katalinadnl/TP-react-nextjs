@@ -66,6 +66,11 @@ export default function Home() {
     [offset, loading, limit]
   )
 
+  const fetchPokemonsRef = useRef(fetchPokemons)
+  useEffect(() => {
+    fetchPokemonsRef.current = fetchPokemons
+  }, [fetchPokemons])
+
   useEffect(() => {
     setPokemons([])
     setOffset(0)
@@ -73,7 +78,7 @@ export default function Home() {
     setLoading(false)
 
     const timeoutId = setTimeout(() => {
-      fetchPokemons(true)
+      fetchPokemonsRef.current(true)
     }, 0)
 
     return () => clearTimeout(timeoutId)
@@ -206,7 +211,7 @@ export default function Home() {
             </div>
             <div>
               <label htmlFor="limit" className="block text-sm font-semibold text-gray-900 mb-2">
-                Limite d'affichage des pokemons
+                Pokemons par page
               </label>
               <select
                 id="limit"
