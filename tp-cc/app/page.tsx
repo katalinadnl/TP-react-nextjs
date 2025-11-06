@@ -1,155 +1,156 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import PokemonCard from './components/PokemonCard';
-import PokemonModal from './components/PokemonModal';
-import { Pokemon, PokemonType } from './types/pokemon';
+import { useState, useEffect, useCallback, useRef } from 'react'
+import PokemonCard from './components/PokemonCard'
+import PokemonModal from './components/PokemonModal'
+import { Pokemon, PokemonType } from './types/pokemon'
 
-const API_BASE_URL = 'https://nestjs-pokedex-api.vercel.app';
+const API_BASE_URL = 'https://nestjs-pokedex-api.vercel.app'
 
 export default function Home() {
-  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
-  const [allTypes, setAllTypes] = useState<PokemonType[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [offset, setOffset] = useState(0);
-  const [hasMore, setHasMore] = useState(true);
-  const [searchName, setSearchName] = useState('');
-  const [searchTerms, setSearchTerms] = useState<string[]>([]);
-  const [selectedTypes, setSelectedTypes] = useState<number[]>([]);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [limit, setLimit] = useState(50);
-  const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(null);
-  const observerTarget = useRef<HTMLDivElement>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [pokemons, setPokemons] = useState<Pokemon[]>([])
+  const [allTypes, setAllTypes] = useState<PokemonType[]>([])
+  const [loading, setLoading] = useState(false)
+  const [offset, setOffset] = useState(0)
+  const [hasMore, setHasMore] = useState(true)
+  const [searchName, setSearchName] = useState('')
+  const [searchTerms, setSearchTerms] = useState<string[]>([])
+  const [selectedTypes, setSelectedTypes] = useState<number[]>([])
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [limit, setLimit] = useState(50)
+  const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(null)
+  const observerTarget = useRef<HTMLDivElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const fetchTypes = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/types`);
-        const data = await response.json();
-        setAllTypes(data);
+        const response = await fetch(`${API_BASE_URL}/types`)
+        const data = await response.json()
+        setAllTypes(data)
       } catch (error) {
-        console.error('Error fetching types:', error);
+        console.error('Error fetching types:', error)
       }
-    };
-    fetchTypes();
-  }, []);
-
-  const fetchPokemons = useCallback(async (reset = false) => {
-    if (loading) return;
-
-    setLoading(true);
-    const currentOffset = reset ? 0 : offset;
-
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/pokemons?limit=${limit}&offset=${currentOffset}`
-      );
-      const data: Pokemon[] = await response.json();
-
-      if (reset) {
-        setPokemons(data);
-        setOffset(limit);
-      } else {
-        setPokemons((prev) => [...prev, ...data]);
-        setOffset((prev) => prev + limit);
-      }
-
-      setHasMore(data.length === limit);
-    } catch (error) {
-      console.error('Error fetching pokemons:', error);
-    } finally {
-      setLoading(false);
     }
-  }, [offset, loading, limit]);
+    fetchTypes()
+  }, [])
+
+  const fetchPokemons = useCallback(
+    async (reset = false) => {
+      if (loading) return
+
+      setLoading(true)
+      const currentOffset = reset ? 0 : offset
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/pokemons?limit=${limit}&offset=${currentOffset}`
+        )
+        const data: Pokemon[] = await response.json()
+
+        if (reset) {
+          setPokemons(data)
+          setOffset(limit)
+        } else {
+          setPokemons((prev) => [...prev, ...data])
+          setOffset((prev) => prev + limit)
+        }
+
+        setHasMore(data.length === limit)
+      } catch (error) {
+        console.error('Error fetching pokemons:', error)
+      } finally {
+        setLoading(false)
+      }
+    },
+    [offset, loading, limit]
+  )
 
   useEffect(() => {
-    setPokemons([]);
-    setOffset(0);
-    setHasMore(true);
-    setLoading(false);
+    setPokemons([])
+    setOffset(0)
+    setHasMore(true)
+    setLoading(false)
 
     const timeoutId = setTimeout(() => {
-      fetchPokemons(true);
-    }, 0);
+      fetchPokemons(true)
+    }, 0)
 
-    return () => clearTimeout(timeoutId);
-  }, [limit]);
+    return () => clearTimeout(timeoutId)
+  }, [limit])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
+        setIsDropdownOpen(false)
       }
-    };
+    }
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !loading && pokemons.length > 0) {
-          fetchPokemons();
+          fetchPokemons()
         }
       },
       { threshold: 0.1 }
-    );
+    )
 
-    const currentTarget = observerTarget.current;
+    const currentTarget = observerTarget.current
     if (currentTarget) {
-      observer.observe(currentTarget);
+      observer.observe(currentTarget)
     }
 
     return () => {
       if (currentTarget) {
-        observer.unobserve(currentTarget);
+        observer.unobserve(currentTarget)
       }
-    };
-  }, [hasMore, loading, fetchPokemons, pokemons.length]);
+    }
+  }, [hasMore, loading, fetchPokemons, pokemons.length])
 
   const filteredPokemons = pokemons.filter((pokemon) => {
-    const matchesName = searchTerms.length === 0 ||
-      searchTerms.some(term => pokemon.name.toLowerCase().includes(term.toLowerCase()));
-    const matchesTypes = selectedTypes.length === 0 ||
-      selectedTypes.every(typeId => pokemon.types.some(t => t.id === typeId));
-    return matchesName && matchesTypes;
-  });
+    const matchesName =
+      searchTerms.length === 0 ||
+      searchTerms.some((term) => pokemon.name.toLowerCase().includes(term.toLowerCase()))
+    const matchesTypes =
+      selectedTypes.length === 0 ||
+      selectedTypes.every((typeId) => pokemon.types.some((t) => t.id === typeId))
+    return matchesName && matchesTypes
+  })
 
   const toggleType = (typeId: number) => {
     setSelectedTypes((prev) =>
-      prev.includes(typeId)
-        ? prev.filter((id) => id !== typeId)
-        : [...prev, typeId]
-    );
-  };
+      prev.includes(typeId) ? prev.filter((id) => id !== typeId) : [...prev, typeId]
+    )
+  }
 
   const handleLimitChange = (newLimit: number) => {
-    setLimit(newLimit);
-  };
+    setLimit(newLimit)
+  }
 
   const handleSearchSubmit = (e: React.FormEvent | React.KeyboardEvent) => {
-    e.preventDefault();
-    const trimmedSearch = searchName.trim();
+    e.preventDefault()
+    const trimmedSearch = searchName.trim()
     if (trimmedSearch && !searchTerms.includes(trimmedSearch)) {
-      setSearchTerms([...searchTerms, trimmedSearch]);
-      setSearchName('');
+      setSearchTerms([...searchTerms, trimmedSearch])
+      setSearchName('')
     }
-  };
+  }
 
   const removeSearchTerm = (term: string) => {
-    setSearchTerms(searchTerms.filter(t => t !== term));
-  };
+    setSearchTerms(searchTerms.filter((t) => t !== term))
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 py-8">
-
         <header className="mb-8 text-center ">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Pokedex</h1>
         </header>
-
 
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -166,7 +167,7 @@ export default function Home() {
                   onChange={(e) => setSearchName(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                      handleSearchSubmit(e);
+                      handleSearchSubmit(e)
                     }
                   }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-gray-900"
@@ -222,9 +223,7 @@ export default function Home() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Type
-            </label>
+            <label className="block text-sm font-semibold text-gray-900 mb-2">Type</label>
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
@@ -243,7 +242,12 @@ export default function Home() {
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
@@ -270,17 +274,14 @@ export default function Home() {
             {selectedTypes.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {selectedTypes.map((typeId) => {
-                  const type = allTypes.find((t) => t.id === typeId);
+                  const type = allTypes.find((t) => t.id === typeId)
                   return type ? (
                     <span
                       key={typeId}
                       className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold"
                     >
                       {type.name}
-                      <button
-                        onClick={() => toggleType(typeId)}
-                        className="hover:text-blue-900"
-                      >
+                      <button onClick={() => toggleType(typeId)} className="hover:text-blue-900">
                         <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                           <path
                             fillRule="evenodd"
@@ -290,7 +291,7 @@ export default function Home() {
                         </svg>
                       </button>
                     </span>
-                  ) : null;
+                  ) : null
                 })}
                 <button
                   onClick={() => setSelectedTypes([])}
@@ -318,10 +319,7 @@ export default function Home() {
         </div>
 
         {selectedPokemonId && (
-          <PokemonModal
-            pokedexId={selectedPokemonId}
-            onClose={() => setSelectedPokemonId(null)}
-          />
+          <PokemonModal pokedexId={selectedPokemonId} onClose={() => setSelectedPokemonId(null)} />
         )}
 
         {loading && (
@@ -335,9 +333,7 @@ export default function Home() {
         )}
 
         {!hasMore && pokemons.length > 0 && filteredPokemons.length > 0 && (
-          <div className="text-center py-8 text-gray-500">
-            No more Pokemon to load
-          </div>
+          <div className="text-center py-8 text-gray-500">No more Pokemon to load</div>
         )}
 
         {filteredPokemons.length === 0 && pokemons.length > 0 && !loading && (
@@ -353,5 +349,5 @@ export default function Home() {
         )}
       </div>
     </div>
-  );
+  )
 }

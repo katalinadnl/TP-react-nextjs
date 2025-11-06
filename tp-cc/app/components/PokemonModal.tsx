@@ -1,42 +1,42 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { Pokemon } from '../types/pokemon';
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { Pokemon } from '../types/pokemon'
 
 interface PokemonModalProps {
-  pokedexId: number;
-  onClose: () => void;
+  pokedexId: number
+  onClose: () => void
 }
 
-const API_BASE_URL = 'https://nestjs-pokedex-api.vercel.app';
+const API_BASE_URL = 'https://nestjs-pokedex-api.vercel.app'
 
 export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) {
-  const [pokemon, setPokemon] = useState<Pokemon | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [pokemon, setPokemon] = useState<Pokemon | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchPokemonDetails = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/pokemons/${pokedexId}`);
-        const data = await response.json();
-        setPokemon(data);
+        const response = await fetch(`${API_BASE_URL}/pokemons/${pokedexId}`)
+        const data = await response.json()
+        setPokemon(data)
       } catch (error) {
-        console.error('Error fetching pokemon details:', error);
+        console.error('Error fetching pokemon details:', error)
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    fetchPokemonDetails();
-  }, [pokedexId]);
+    fetchPokemonDetails()
+  }, [pokedexId])
 
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden'
     return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, []);
+      document.body.style.overflow = 'unset'
+    }
+  }, [])
 
   if (loading) {
     return (
@@ -45,11 +45,11 @@ export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) 
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
         </div>
       </div>
-    );
+    )
   }
 
   if (!pokemon) {
-    return null;
+    return null
   }
 
   return (
@@ -65,13 +65,13 @@ export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) 
           <div className="flex justify-between items-start">
             <div className="flex items-center">
               <h2 className="text-4xl font-bold capitalize text-gray-900 mb-2">{pokemon.name}</h2>
-                <Image
-                    src={pokemon.sprite}
-                    alt={`${pokemon.name} sprite`}
-                    width={48}
-                    height={48}
-                    className="object-contain"
-                />
+              <Image
+                src={pokemon.sprite}
+                alt={`${pokemon.name} sprite`}
+                width={48}
+                height={48}
+                className="object-contain"
+              />
             </div>
 
             <button
@@ -80,7 +80,12 @@ export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) 
               aria-label="Close"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -131,9 +136,7 @@ export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) 
                     key={evolution.pokedexId}
                     className="bg-gray-50 rounded-lg p-4 flex items-center gap-3 border border-gray-200"
                   >
-                    <div className="text-gray-900 font-medium capitalize">
-                      {evolution.name}
-                    </div>
+                    <div className="text-gray-900 font-medium capitalize">{evolution.name}</div>
                   </div>
                 ))}
               </div>
@@ -148,12 +151,12 @@ export default function PokemonModal({ pokedexId, onClose }: PokemonModalProps) 
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 interface StatCircleProps {
-  label: string;
-  value: number;
+  label: string
+  value: number
 }
 
 function StatCircle({ label, value }: StatCircleProps) {
@@ -164,5 +167,5 @@ function StatCircle({ label, value }: StatCircleProps) {
       </div>
       <span className="text-xs font-semibold text-gray-700 text-center">{label}</span>
     </div>
-  );
+  )
 }
