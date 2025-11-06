@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import PokemonCard from './components/PokemonCard';
+import PokemonModal from './components/PokemonModal';
 import { Pokemon, PokemonType } from './types/pokemon';
 
 const API_BASE_URL = 'https://nestjs-pokedex-api.vercel.app';
@@ -17,6 +18,7 @@ export default function Home() {
   const [selectedTypes, setSelectedTypes] = useState<number[]>([]);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [limit, setLimit] = useState(50);
+  const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(null);
   const observerTarget = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +76,6 @@ export default function Home() {
     return () => clearTimeout(timeoutId);
   }, [limit]);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -221,18 +222,18 @@ export default function Home() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-3">
+            <label className="block text-sm font-semibold text-gray-900 mb-2">
               Type
             </label>
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-left flex items-center justify-between hover:border-gray-400 transition-colors"
+                className="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-left flex items-center justify-between focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-gray-900 transition-colors"
               >
-                <span className="text-gray-900 font-medium">
+                <span className="text-gray-400 font-medium">
                   {selectedTypes.length === 0
                     ? 'Choisir type...'
-                    : `${selectedTypes.length} type${selectedTypes.length > 1 ? 's' : ''} selected`}
+                    : `${selectedTypes.length} type${selectedTypes.length > 1 ? 's' : ''} selectionnés`}
                 </span>
                 <svg
                   className={`w-5 h-5 text-gray-600 transition-transform ${
@@ -308,9 +309,20 @@ export default function Home() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {filteredPokemons.map((pokemon) => (
-            <PokemonCard key={pokemon.id} pokemon={pokemon} />
+            <PokemonCard
+              key={pokemon.id}
+              pokemon={pokemon}
+              onClick={() => setSelectedPokemonId(pokemon.pokedexId)}
+            />
           ))}
         </div>
+
+        {selectedPokemonId && (
+          <PokemonModal
+            pokedexId={selectedPokemonId}
+            onClose={() => setSelectedPokemonId(null)}
+          />
+        )}
 
         {loading && (
           <div className="flex justify-center items-center py-8">
